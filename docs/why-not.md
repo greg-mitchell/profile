@@ -2,22 +2,21 @@
 
 This documents my reasons for the particular tech choices.
 
-## Bash, Fish, etc
+## Shells
 
-Bash is a fine default, but it's hard to go back to Bash's completions after
-using Zsh. The richness of the prompt is also quite nice in Zsh.
+### Bash
 
-Fish is a weird shell I have no experience with.
+Bash is a fine default for scripting, but it has limited user-friendly features
+like advanced completions or information-rich prompts.
 
-## ZInit
+### Zsh
 
-Et alia plugin managers (or none) for Zsh
+I tried very hard to get zsh to work well, but kept removing the plugins that
+improved the look and feel. The several autocomplete plugins also conflicted
+with keybindings and interacted in unexpected ways. All the plugins said they
+were inspired by Fish, so I just tried it.
 
-Oh My Zsh seems to have by far the most robust community, and has been active
-for a very long time, which bodes well for continued support.
-
-No plugin manager is tempting, and seems not tooooo different from manually
-cloning plugin repos. Worth further exploration.
+Fish is fast, pretty, and basically works well out of the box.
 
 ## Pathogen Plugins
 

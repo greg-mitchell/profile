@@ -21,7 +21,7 @@ check_nonroot () {
 install_ubuntu () {
   check_root
 
-  apt install -y vim zsh
+  apt install -y vim fish
   snap install --classic go
   curl -LsSf https://astral.sh/uv/install.sh | sh
   exit 0
@@ -30,7 +30,7 @@ install_ubuntu () {
 install_non_snap_debian () {
   check_root
 
-  apt install -y golang vim zsh
+  apt install -y golang vim fish
   curl -LsSf https://astral.sh/uv/install.sh | sh
   exit 0
 }
@@ -41,7 +41,7 @@ install_macos () {
   if [ -z $(which brew) ]; then
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
   fi
-  brew install go uv vim wget zsh
+  brew install go uv vim wget fish
   exit 0
 }
 

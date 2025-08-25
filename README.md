@@ -2,14 +2,9 @@
 
 This repo contains my configured profile dotfiles, plus setup scripts.
 
-Example prompt with reverse history search:
+Shell Theme: [bobthefish](https://github.com/oh-my-fish/theme-bobthefish)
 
-![alt text](docs/history_completion.png "Reverse history search with prompt")
-
-Argument completions, both subcommands and flags:
-
-![alt text](docs/git_subcommand_completion.png "Git subcommand completion")
-![alt text](docs/grep_flag_completion.png "Grep flag completion")
+![alt text](https://cloud.githubusercontent.com/assets/53660/18028510/f16f6b2c-6c35-11e6-8eb9-9f23ea3cce2e.gif)
 
 Vim style:
 
@@ -49,11 +44,11 @@ omitted if you're not me, since it includes references to my publickey files.
 
 ### Shell
 
-- Installs and `chsh` to Zsh
-- Uses [Oh my zsh](https://ohmyz.sh/)
-- Sets the theme to [Powerlevel10k](https://github.com/romkatv/powerlevel10k)
+- Installs and `chsh` to [Fish](https://fishshell.com/)
+- Uses [Oh My Fish](https://github.com/oh-my-fish/oh-my-fish)
+- Sets the theme to [bobthefish](https://github.com/oh-my-fish/theme-bobthefish)
 - Installs a [Nerd Font](https://github.com/ryanoasis/nerd-fonts) to show the nifty
-  symbols used by P10k
+  symbols used by the theme
 
 ### Configs
 

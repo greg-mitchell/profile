@@ -11,39 +11,24 @@ NF_FONT_FAMILY="${NF_FONT_FAMILY:-Meslo}"
 NF_RELEASE="${NF_RELEASE:-v3.3.0}"
 
 main () {
-    if grep -q "zsh" /etc/shells; then
+    if grep -q "fish" /etc/shells; then
         echo "~~ Greg's Profile Setup Script ~~"
-        echo "WARNING! This will overwrite many dotfiles including .zshrc"
+        echo "WARNING! This will overwrite your profile!"
         echo "If any configuration should be preserved, please copy before running this script."
         echo "About to overwrite files in $HOME."
         read -p "Continue? (y/N): " confirm && [[ $confirm == [yY] ]] || exit 1
     else
-        echo "Please install zsh first"
+        echo "Please install fish first"
         exit 1
     fi
 
     echo
-    if [ -d "$HOME/.oh-my-zsh" ]; then
-        if echo $SHELL | grep -q zsh ; then
-            echo "Shell is already zsh and oh-my-zsh is present. Not reinstalling oh-my-zsh. Continuing to update plugins."
-            echo "If your install is corrupted, run the following then rerun this script: rm -rf ~/.oh-my-zsh"
-        else
-            echo "oh-my-zsh is installed but the user's shell is not zsh. Running chsh, expect a password prompt."
-            chsh -s $(which zsh)
-        fi
-    else
-        # zsh is installed, now install oh-my-zsh
-        # RUN_ZSH=no prevents the install script from running zsh as its last command, which never exits
-        RUN_ZSH=no sh -c "$(wget https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh -O -)"
-    fi
+    echo "Installing oh my fish..."
+    curl https://raw.githubusercontent.com/oh-my-fish/oh-my-fish/refs/tags/v7/bin/install | fish
 
     echo
-    echo "Installing zsh plugins and themes..."
-    checkout_latest_zsh https://github.com/romkatv/powerlevel10k.git "themes/powerlevel10k"
-    checkout_latest_zsh https://github.com/marlonrichert/zsh-autocomplete.git plugins/zsh-autocomplete
-    checkout_latest_zsh https://github.com/zdharma-continuum/fast-syntax-highlighting.git plugins/fast-syntax-highlighting
-    checkout_latest_zsh https://github.com/zsh-users/zsh-completions.git plugins/zsh-completions
-    checkout_latest_zsh https://github.com/zsh-users/zsh-syntax-highlighting.git plugins/zsh-syntax-highlighting
+    echo "Installing omf plugins iand themes..."
+    omf install bobthefish
 
     echo
     echo "Installing fonts: ${NF_FONT_FAMILY}"
@@ -56,6 +41,8 @@ main () {
     echo
     echo "Copying profile from working directory..."
     find "$PWD/dotfiles" -type f | xargs -I {} cp -v {} $HOME
+    cp -r fish "$HOME/.config"
+    cp -r omf "$HOME/.config"
     cp -r scripts "$HOME"
     mkdir -pv "$HOME/.ssh/controlmasters"
     cp -v ssh/* "$HOME/.ssh"
@@ -67,7 +54,7 @@ main () {
 
     echo
     echo "Done. Log out and back in to use zsh"
-    echo "If prompt symbols are not displaying, ensure $NF_FONT_FAMILY is set as your terminal font and/or run p10k configure"
+    echo "If prompt symbols are not displaying, ensure $NF_FONT_FAMILY is set as your terminal font"
 }
 
 install_linux_nerd_font () {
@@ -138,18 +125,6 @@ checkout_latest () {
     # Treeless clones only fetch reachable commit history and data at HEAD.
     # These allow for cheaper fetches than the older "shallow clone" feature.
     git clone --filter=tree:0 $1 "$2"
-}
-
-checkout_latest_zsh () {
-    # destructively updates a zsh custom asset (plugin, theme)
-    # args:
-    # - git repo to clone
-    # - destination dir relative to $ZSH_CUSTOM
-
-    ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
-    DST="$ZSH_CUSTOM/$2"
-
-    checkout_latest $1 "$DST"
 }
 
 install_pathogen () {
