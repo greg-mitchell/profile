@@ -1,0 +1,6 @@
+interface:
+  display_name: "Orchestrate"
+  short_description: "Design owner orchestrating reviewed draft PRs via workers"
+  default_prompt: "Use $orchestrate to build the referenced design as a chain of reviewed draft PRs, delegating implementation to workers."
+policy:
+  allow_implicit_invocation: false
