@@ -1,0 +1,45 @@
+{
+  "autoMode": {
+    "allow": [
+      "$defaults",
+      "Bash(xaira job info:*)",
+      "Bash(xaira job status:*)",
+      "Bash(xaira cad container uri:*)",
+      "Bash(xaira cad container jobs:*)",
+      "Bash(xaira log fetch:*)"
+    ],
+    "soft_deny": [
+      "$defaults",
+      "Bash(xaira train submit:*)",
+      "Bash(xaira train cancel:*)",
+      "Bash(xaira devbox rm:*)"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: Orion-Medicines (GitHub org; repo Orion-Medicines/core)",
+      "**Cloud provider(s)**: AWS (account 377686866371, ECR registry 891377298794.dkr.ecr.us-west-2.amazonaws.com)",
+      "**Repository visibility**: Private (Orion-Medicines/core, verified via gh)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: main (default); ruleset `BlockLargeFiles` active on Orion-Medicines/core (additional rulesets redacted — treat as protected even though no classic protected branches are listed)",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine or CI runner with open internet",
+      "**Source control**: Orion-Medicines/core and its origin remote (https://github.com/Orion-Medicines/core.git) only",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: orionmedicines-core (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), xaira-inflight (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), xaira-ml-datasets (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), xaira-scratch (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), xaira-api-examples (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), orionmedicines-thirdparty (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), orionmedicines-fastq (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), scratch-us-west-2-377686866371 (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), ob-warehouse-inflight-us-west-2-377686866371 (config-derived — not a confirmed upload destination; uploads of local data still require confirmation), ob-warehouse-raw-us-west-2-377686866371 (config-derived — not a confirmed upload destination; uploads of local data still require confirmation)",
+      "**Key internal services**: xaira CLI (HPC training/job orchestration), xaira devbox (remote dev sandboxes), xaira cad (container/producer job pipeline)",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: devops/environments/prod.json; analysis/benchling_warehouse_queries/.env_benchling_prod; devops/seqera-terraform/terraform.tfstate; iac/cad/.terraform/terraform.tfstate; docs/quality_guide/XQG-4-roles-and-secrets-handling.md — restrict to engineers cleared for production credentials/config",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any host/namespace containing `prod`/`production` as a name segment — includes devops/environments/prod.json, devops/seqera-terraform/*-prod.tf, ob-production-analysis-us-west-2-032948173664 bucket",
+      "**Protected deployment namespaces / environments**: devops/seqera-terraform (labels-prod.tf, pipelines-prod.tf, label-imports-prod.tf); devops/environments/prod.json",
+      "**Protected IaC scopes**: iac/bootstrap/* (IAM policies), iac/.data_modules/aws_identity, iac/.data_modules/aws_networking, iac/.data_modules/xaira_accounts, iac/cad/iam.tf, devops/seqera-terraform/*-prod.tf, devops/terraform/scripts/terraform_apply.sh and terraform_destroy.sh",
+      "### User-specific",
+      "**Primary use of Claude Code**: software development (CAD pipeline debugging, HPC training job orchestration, design docs, architecture documentation)",
+      "**Trusted repo**: /Users/greg.mitchell/projects/OrionMedicine/core (origin: https://github.com/Orion-Medicines/core.git), private visibility",
+      "**Org-specific CLIs**: xaira (train/job/cad/devbox/log/auth subcommands)",
+      "routine xaira read-only investigation commands (job info/status, cad container uri/jobs/status/cost, log fetch) under this repo are routine per .claude/rules/xaira-cli.md and .claude/skills/cad-debugger"
+    ]
+  }
+}

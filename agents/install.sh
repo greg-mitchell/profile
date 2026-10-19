@@ -30,6 +30,9 @@ link "$here/hooks"          "$HOME/.claude/hooks"
 link "$here/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"   # imports guidance/shared.md + claude.md
 mkdir -p "$HOME/.claude/state/orchestrate"
 
+# Org overlays: a fish `claude` wrapper adds the org's settings file inside that org's checkout.
+link "$here/orgs/orion-medicines/claude.fish" "$HOME/.config/fish/functions/claude.fish"
+
 # Codex has no import syntax, so its global AGENTS.md is rendered from the shared and Codex
 # parts. Edit guidance/*.md, then re-run this script. A hand-edited file is left alone.
 render_codex() {

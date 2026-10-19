@@ -12,6 +12,11 @@ Shared configuration for Claude Code and Codex. `./install.sh` symlinks it into 
 | `hooks/*.sh` | `~/.claude/hooks`, wired in `settings.json` | not wired |
 | `settings.json`, `statusline.sh` | `~/.claude/` | n/a |
 
+Org-specific pieces live in `orgs/<org>/`: a `settings.json` overlay (auto-mode allow/deny and
+environment), a `claude.fish` wrapper that passes it with `--settings` inside that org's checkout
+(linked to `~/.config/fish/functions/claude.fish`), and a `branch-policy.gitconfig` that a clone
+includes to configure `scripts/branch-policy-pre-push.sh`.
+
 Repo-specific conventions live in each repo's `AGENTS.md` and docs, never here. Cross-repo
 defaults go in `guidance/shared.md`; anything only one harness needs goes in its own file. Codex
 cannot import, so `install.sh` renders its file; re-run after editing guidance.

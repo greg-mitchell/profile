@@ -3,7 +3,8 @@ set -u
 if (( $# == 0 )); then
     profile_root=$(cd "$(dirname "$0")/.." && pwd)
     installed_impl=$(mktemp -d /private/tmp/branch-policy-impl.XXXXXX)
-    ln -s "$profile_root/scripts/core-pre-push.sh" "$installed_impl/pre-push"
+    ln -s "$profile_root/scripts/branch-policy-pre-push.sh" "$installed_impl/pre-push"
+    ln -s "$profile_root/agents/orgs/orion-medicines/branch-policy.gitconfig" "$installed_impl/branch-policy.gitconfig"
     ln -s "$profile_root/scripts/git-pull-brd.sh" "$installed_impl/closebranch"
     for function_name in gwt git-worktree-open git-worktree-close; do
         ln -s "$profile_root/fish/functions/$function_name.fish" "$installed_impl/$function_name.fish"
@@ -23,6 +24,7 @@ setup() {
     git config user.name Test
     git config user.email test@example.invalid
     git config orion.branch-author greg
+    git config include.path "$impl/branch-policy.gitconfig"
     mkdir -p service/api package/xaira-cli
     echo old > file
     echo old > obsolete
@@ -99,6 +101,14 @@ test_push_when_tracking_main_raises_rejection() {
     reject_push refs/heads/greg/api/test refs/heads/greg/api/test
 }
 test_push_when_other_remote_raises_rejection() { ! accept_push refs/heads/greg/api/test refs/heads/greg/api/test other; }
+test_push_when_no_pattern_configured_returns_success() {
+    git config --unset include.path
+    accept_push refs/heads/random refs/heads/main other
+}
+test_push_when_configured_forbid_matches_raises_rejection() {
+    git config --add branchPolicy.forbid '^greg/api/'
+    reject_push refs/heads/greg/api/test refs/heads/greg/api/test
+}
 test_close_when_missing_parking_returns_parking_branch() {
     git branch -D park/wt0 >/dev/null
     bash "$impl/closebranch" || return 1

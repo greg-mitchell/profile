@@ -1,0 +1,8 @@
+# Branch policy for Orion-Medicines/core, read by scripts/branch-policy-pre-push.sh.
+# Wire a clone up with: git config include.path <absolute path to this file>
+# and: ln -sfn ~/scripts/branch-policy-pre-push.sh .git/hooks/pre-push
+[branchPolicy]
+	pattern = ^greg/[a-z0-9][a-z0-9_-]*/.+$
+	forbid = ^greg/xaira-
+	remote = origin
+	matchUpstream = true
