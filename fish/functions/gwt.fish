@@ -1,39 +1,16 @@
-function gwt --description "Git worktree management with open and close subcommands"
+function gwt --description 'Manage the current worktree or a new feature worktree'
     if test (count $argv) -eq 0
-        echo "Usage: gwt <subcommand> [options]"
-        echo ""
-        echo "Subcommands:"
-        echo "  open <branch-name>      Create and switch to a git worktree"
-        echo "  close [branch-name]     Close worktree and delete branch"
-        echo "  set-prefix <prefix>     Set default worktree prefix"
-        echo ""
-        echo "Examples:"
-        echo "  gwt open feature-foo    # Creates worktree with branch USER/feature-foo"
-        echo "  gwt close               # Closes current worktree and deletes branch"
-        echo "  gwt close feature-bar   # Closes feature-bar worktree from anywhere"
-        echo "  gwt set-prefix .worktree/{branch} # Set custom default prefix"
+        echo 'Usage: gwt open [-p park/wtN] [-w feature-suffix] <component/topic>'
+        echo '       gwt close [current-component/topic]'
         return 1
     end
-    
-    set -l subcommand $argv[1]
-    set -l remaining_args $argv[2..-1]
-    
-    switch $subcommand
+    switch $argv[1]
         case open
-            git-worktree-open $remaining_args
+            git-worktree-open $argv[2..-1]
         case close
-            git-worktree-close $remaining_args
-        case set-prefix
-            if test (count $remaining_args) -ne 1
-                echo "Error: set-prefix requires exactly one argument"
-                echo "Usage: gwt set-prefix <prefix>"
-                return 1
-            end
-            set -U GWT_DEFAULT_PREFIX $remaining_args[1]
-            echo "Default worktree prefix set to: $remaining_args[1]"
+            git-worktree-close $argv[2..-1]
         case '*'
-            echo "Error: Unknown subcommand '$subcommand'"
-            echo "Run 'gwt' for usage information"
+            echo "Unknown gwt subcommand: $argv[1]" >&2
             return 1
     end
 end
