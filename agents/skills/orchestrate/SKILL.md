@@ -78,16 +78,18 @@ PR hygiene:
 
 ## Worker tiers
 
-No eval has been run on these tiers. They follow the vendor guidance that the newest model at low
-effort is cost-competitive with smaller models at higher effort. Promote a tier when it fails twice
-on the same class of task; demote when a tier is clearly over-provisioned.
+Promote a tier when it fails on the same class of task; demote when a tier is clearly over-
+provisioned.
+
+The optimal cost per task changes quickly.
 
 | Task shape | Claude Code dispatch |
 | --- | --- |
-| Mechanical, fully specified, one concern: rename, fix one named test, config edit, docstring sweep | `general-purpose` with `model: haiku` |
-| Specified implementation from a brief: multi-file, crisp acceptance criteria, patterns to copy named | `implementer` agent (newest model, low effort). Compare against `model: sonnet` if quality slips |
-| Ambiguous, cross-cutting, or design-bearing: new abstraction, unclear boundary, spike | Default agent at session effort, or do it in the main session |
-| Independent review | `python-reviewer` |
+| Mechanical, fully specified, one concern: rename, fix one named test, config edit, docstring sweep | `general-purpose`, latest `sonnet` or `terra` class model, medium effort |
+| Specified implementation from a brief: multi-file, crisp acceptance criteria, patterns to copy named | `implementer` agent, latest `sonnet` or `terra` class model, xhigh effort |
+| Ambiguous acceptance, some implementation design work, or cross-cutting | `general-purpose` agent, latest `opus` or `sol` class model, xhigh effort |
+| Significant design needed with viable options; implementation has major issues with previous tier | `general-purpose` agent, latest `fable` or `astra` class model, medium effort |
+| Independent review | `python-reviewer`, latest `opus` or `sol` class model, xhigh effort |
 | Git and PR mechanics | Do it yourself. Delegating `gh` work has not worked well |
 
 Workers must not delegate further. Say so in every brief.
