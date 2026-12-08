@@ -1,31 +1,25 @@
 #!/usr/bin/env bash
-# Install third-party skills from their sources into ~/.claude/skills, and link them for Codex.
-# These are not vendored in this repo; re-run to update.
+# Install third-party skills from their sources via `gh skill install`.
+# These skills are not vendored here; re-running ./install-third-party.sh installs
+# or force-refreshes them across Claude Code, Codex, and Antigravity, and
+# `gh skill update --all` updates tracked installations in place.
 set -euo pipefail
-dest="$HOME/.claude/skills"
-mkdir -p "$dest" "$HOME/.codex/skills"
 
-# gh-stack: GitHub's own skill, from the gh-stack repo at its latest release tag.
-tag=$(gh api repos/github/gh-stack/releases/latest --jq .tag_name)
-rm -rf "$dest/gh-stack"; mkdir -p "$dest/gh-stack"
-gh api "repos/github/gh-stack/git/trees/$tag?recursive=1" \
-    --jq '.tree[] | select(.type=="blob" and (.path|startswith("skills/gh-stack/"))) | .path' |
-while read -r path; do
-    rel="${path#skills/gh-stack/}"
-    mkdir -p "$dest/gh-stack/$(dirname "$rel")"
-    gh api "repos/github/gh-stack/contents/$path?ref=$tag" -H "Accept: application/vnd.github.raw" > "$dest/gh-stack/$rel"
-done
-echo "gh-stack $tag -> $dest/gh-stack"
-
-# confluence: shipped with confluence-cli (brew), which installs its own skill files.
-if command -v confluence >/dev/null; then
-    confluence install-skill --dest "$dest/confluence" -y >/dev/null
-    echo "confluence -> $dest/confluence"
-else
-    echo "skip: confluence-cli not installed" >&2
+if ! command -v gh >/dev/null; then
+    echo "error: gh is required to install third-party skills" >&2
+    exit 1
 fi
 
+# Clean up legacy artifacts before installing:
+# - If ~/.codex/skills/{gh-stack,confluence} is a symlink, remove it.
+# - If ~/.gemini/antigravity-cli/skills/{gh-stack,confluence} exists, remove it.
 for s in gh-stack confluence; do
-    [[ -d "$dest/$s" && ! -e "$HOME/.codex/skills/$s" ]] && ln -s "$dest/$s" "$HOME/.codex/skills/$s" && echo "linked $s for Codex"
+    p="$HOME/.codex/skills/$s"
+    [[ -L "$p" ]] && rm "$p"
+    rm -rf "$HOME/.gemini/antigravity-cli/skills/$s"
 done
-true
+
+for agent in claude-code codex antigravity2.0; do
+    gh skill install github/gh-stack skills/gh-stack --agent "$agent" --scope user --force
+    gh skill install pchuri/confluence-cli --all --agent "$agent" --scope user --force
+done
