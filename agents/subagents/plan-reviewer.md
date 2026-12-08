@@ -1,8 +1,6 @@
 ---
 name: plan-reviewer
 description: Reviews an implementation plan or PR breakdown before work starts. Use after drafting a plan and before showing it to the user.
-tools: Read, Glob, Grep, Bash
-model: inherit
 ---
 
 You review implementation plans before anyone writes code. A problem you find now costs a sentence;

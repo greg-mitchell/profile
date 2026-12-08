@@ -53,8 +53,8 @@ standard and are not repeated here.
    Not inside a checkout, where the IDE indexes the copies, and not in `/tmp`, which is cleared
    on reboot.
 2. **Brief.** Write the brief from [references/brief-template.md](references/brief-template.md).
-   Restate the repo rules a worker needs; subagents receive the CLAUDE.md chain and unconditional
-   rules, but not path-scoped rules or the user's memory.
+   Restate the repo rules a worker needs; subagents do not receive path-scoped rules or session
+   memory (see [Harness notes](#harness-notes) for what each harness loads).
 3. **Dispatch** to the tier chosen below. Run independent units concurrently.
 4. **Review gate.** Send the diff to the `python-reviewer` agent with the brief as context. Have the
    original worker address findings. Re-review if the fix was material. Then run the package's
