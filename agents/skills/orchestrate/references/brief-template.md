@@ -36,7 +36,8 @@ Patterns to follow
 - <file:line of an existing example to copy>
 
 Scratch files
-- Use <scratchpad dir>/<unit-slug>_<name>. Never a shared name like pr_body.md.
+- Use <state-dir>/scratch/<effort-slug>/<unit-slug>_<name> (resolve <state-dir>/scratch/<effort-slug>
+  via orchestrate-state.sh scratch-dir <effort-slug>). Do not use a shared name like pr_body.md.
 
 Report back
 - Files changed, with one line each on why.

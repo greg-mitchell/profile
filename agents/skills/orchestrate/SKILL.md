@@ -97,27 +97,32 @@ Workers must not delegate further. Say so in every brief.
 ## State and compaction
 
 Compaction has repeatedly dropped this role, and the user has had to restate it. Keep one state
-file per effort and a per-worktree pointer to the active one; the SessionStart compaction hook
-re-injects the pointed effort and lists the paused ones. One file per effort keeps unrelated
-efforts started from the same worktree apart.
+file per effort under `${XDG_STATE_HOME:-~/.local/state}/agents/orchestrate/` and a per-worktree
+pointer to the active one; the SessionStart compaction hook re-injects the pointed effort and lists
+the paused ones. One file per effort keeps unrelated efforts started from the same worktree apart.
 
-- Effort file: `~/.claude/state/orchestrate/efforts/<slug>.md`. The slug is short kebab-case, such
-  as `se-820-devbox-bugs`. Use the name the user gives; otherwise derive one from the input and
-  tell the user. Create `efforts/` if it is missing.
-- Pointer: one file per working directory. From the main session's working directory, its path is
-  `~/.claude/state/orchestrate/$(pwd | tr / -).md`; for `/Users/me/repo` that is
-  `~/.claude/state/orchestrate/-Users-me-repo.md`. It holds exactly one line, `active: <slug>`.
-  Write it when you start or resume an effort here; switching efforts rewrites it. An effort no
-  pointer references is paused.
-- Resume: `resume <slug>` reads `efforts/<slug>.md`, writes the pointer, and continues. With no
-  slug, continue the effort the pointer names. A pointer-path file whose first line is not
-  `active: <slug>` is a legacy state file; move it to `efforts/<slug>.md` before writing a pointer
-  over it.
+Manage pointers, scratch directories, and archiving through `~/.claude/hooks/orchestrate-state.sh`
+(`agents/hooks/orchestrate-state.sh` in the profile repo):
+
+- Effort file: `efforts/<slug>.md` under `${XDG_STATE_HOME:-~/.local/state}/agents/orchestrate/`.
+  The slug is short lowercase kebab-case, such as `se-820-devbox-bugs`. Use the name the user
+  gives; otherwise derive one from the input and tell the user.
+- Pointer: `worktrees/<name>__<hash>`, keyed by canonical git worktree toplevel so subdirectories
+  share the worktree's pointer. Run `orchestrate-state.sh set <slug>` when starting or resuming an
+  effort here (which also creates `efforts/`, `efforts/archive/`, `worktrees/`, and
+  `scratch/<slug>/`), and `orchestrate-state.sh clear` to detach without archiving. An effort with
+  no live worktree pointer is paused.
+- Scratch directory: `scratch/<slug>/`, resolved and created via
+  `orchestrate-state.sh scratch-dir <slug>`. Use it for worker briefs and PR body files.
+- Resume: `resume <slug>` reads `efforts/<slug>.md`, runs `orchestrate-state.sh set <slug>`, and
+  continues. With no slug, continue the effort `orchestrate-state.sh active` names. If `active`
+  reports `LEGACY:<filepath>`, move that file to `efforts/<slug>.md` before running `set <slug>`.
 - Contents: one line naming this skill and the role, the input document path, the unit table with
   status and PR numbers, open decisions, and the date.
-- Update it at every unit boundary. When the user says the effort is done, delete its file and
-  remove the pointer if it names that effort. If you find a stale effort file whose PRs are all
-  merged, delete it and say so.
+- Completion and archiving: update the effort file at every unit boundary. Do not delete effort
+  files. When the user says the effort is done, run `orchestrate-state.sh archive <slug>`, which
+  moves `efforts/<slug>.md` to `efforts/archive/<YYYY-MM-DD>_<slug>.md` and clears referencing
+  pointers. If an older effort's PRs are all merged, ask the user before archiving it.
 
 ## Harness notes
 

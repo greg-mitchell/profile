@@ -67,7 +67,7 @@ render_agent "$here/subagents/plan-reviewer.md"        "$HOME/.claude/agents/pla
 render_agent "$here/subagents/prompt-specialist.md"   "$HOME/.claude/agents/prompt-specialist.md"   $'model: inherit\ncolor: magenta'
 link "$here/hooks"          "$HOME/.claude/hooks"
 link "$here/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"   # imports guidance/shared.md + claude.md
-mkdir -p "$HOME/.claude/state/orchestrate"
+mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/agents/orchestrate/"{efforts/archive,worktrees,scratch}
 
 # Org overlays: a fish `claude` wrapper adds the org's settings file inside that org's checkout.
 link "$here/orgs/orion-medicines/claude.fish" "$HOME/.config/fish/functions/claude.fish"
