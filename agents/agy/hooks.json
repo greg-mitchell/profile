@@ -1,0 +1,10 @@
+{
+  "orchestrate": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "~/.gemini/config/hooks/orchestrate-agy.sh"
+      }
+    ]
+  }
+}

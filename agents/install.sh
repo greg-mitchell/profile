@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Symlink the agent config into ~/.claude and ~/.codex. Idempotent; replaces existing links but
-# refuses to clobber a real file or directory.
+# Symlink and render the agent config into ~/.claude, ~/.codex, and ~/.gemini. Idempotent; replaces
+# existing links but refuses to clobber a real file or directory.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -69,8 +69,30 @@ link "$here/hooks"          "$HOME/.claude/hooks"
 link "$here/claude/CLAUDE.md" "$HOME/.claude/CLAUDE.md"   # imports guidance/shared.md + claude.md
 mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}/agents/orchestrate/"{efforts/archive,worktrees,scratch}
 
-# Org overlays: a fish `claude` wrapper adds the org's settings file inside that org's checkout.
+# Org overlays: fish wrappers add the org's settings overlay inside that org's checkout, and rules
+# scope repo-specific guidance.
 link "$here/orgs/orion-medicines/claude.fish" "$HOME/.config/fish/functions/claude.fish"
+link "$here/orgs/orion-medicines/agy.fish"    "$HOME/.config/fish/functions/agy.fish"
+link "$here/orgs/orion-medicines/agy-worktree-policy.md" "$HOME/.gemini/config/rules/orion-worktrees.md"
+
+# Antigravity (agy)
+link "$here/agy/AGENTS.md"  "$HOME/.gemini/AGENTS.md"   # imports guidance/shared.md + agy.md
+if [[ -L "$HOME/.gemini/config/skills" ]]; then rm "$HOME/.gemini/config/skills"; fi
+mkdir -p "$HOME/.gemini/config/skills"
+for skill in "$here"/skills/*/; do
+    link "${skill%/}" "$HOME/.gemini/config/skills/$(basename "$skill")"
+done
+if [[ -L "$HOME/.gemini/config/agents" ]]; then rm "$HOME/.gemini/config/agents"; fi
+mkdir -p "$HOME/.gemini/config/agents"
+agy_reviewer_yaml=$'subagent: true\nmainAgent: false\ncommandExecutionPolicy: auto\nmodel: inherit\ntools:\n  - read_file\n  - run_command\n  - manage_task\n  - send_message'
+agy_writer_yaml=$'subagent: true\nmainAgent: false\ncommandExecutionPolicy: auto\nmodel: inherit\ntools:\n  - read_file\n  - edit_file\n  - write_file\n  - run_command\n  - manage_task\n  - send_message'
+render_agent "$here/subagents/implementer.md"         "$HOME/.gemini/config/agents/implementer.md"         "$agy_writer_yaml"
+render_agent "$here/subagents/python-reviewer.md"     "$HOME/.gemini/config/agents/python-reviewer.md"     "$agy_reviewer_yaml"
+render_agent "$here/subagents/typescript-reviewer.md" "$HOME/.gemini/config/agents/typescript-reviewer.md" "$agy_reviewer_yaml"
+render_agent "$here/subagents/plan-reviewer.md"       "$HOME/.gemini/config/agents/plan-reviewer.md"       "$agy_reviewer_yaml"
+render_agent "$here/subagents/prompt-specialist.md"   "$HOME/.gemini/config/agents/prompt-specialist.md"   "$agy_writer_yaml"
+link "$here/hooks"          "$HOME/.gemini/config/hooks"
+link "$here/agy/hooks.json" "$HOME/.gemini/config/hooks.json"
 
 # Codex has no import syntax, so its global AGENTS.md is rendered from the shared and Codex
 # parts. Edit guidance/*.md, then re-run this script. A hand-edited file is left alone.

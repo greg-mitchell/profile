@@ -83,14 +83,14 @@ provisioned.
 
 The optimal cost per task changes quickly.
 
-| Task shape | Claude Code dispatch |
-| --- | --- |
-| Mechanical, fully specified, one concern: rename, fix one named test, config edit, docstring sweep | `general-purpose`, latest `sonnet` or `terra` class model, medium effort |
-| Specified implementation from a brief: multi-file, crisp acceptance criteria, patterns to copy named | `implementer` agent, latest `sonnet` or `terra` class model, xhigh effort |
-| Ambiguous acceptance, some implementation design work, or cross-cutting | `general-purpose` agent, latest `opus` or `sol` class model, xhigh effort |
-| Significant design needed with viable options; implementation has major issues with previous tier | `general-purpose` agent, latest `fable` or `astra` class model, medium effort |
-| Independent review | `python-reviewer`, latest `opus` or `sol` class model, xhigh effort |
-| Git and PR mechanics | Do it yourself. Delegating `gh` work has not worked well |
+| Task shape | Claude Code dispatch | Antigravity (agy) dispatch |
+| --- | --- | --- |
+| Mechanical, fully specified, one concern: rename, fix one named test, config edit, docstring sweep | `general-purpose`, latest `sonnet` or `terra` class model, medium effort | `gemini-4-hydrogen-medium` (via `/swarm` or `agy --model`), or `implementer` with `Model: "inherit"` |
+| Specified implementation from a brief: multi-file, crisp acceptance criteria, patterns to copy named | `implementer` agent, latest `sonnet` or `terra` class model, xhigh effort | `implementer` (`gemini-4-hydrogen-high` or `gemini-4-neon-medium`; `Model: "inherit"` in `invoke_subagent`) |
+| Ambiguous acceptance, some implementation design work, or cross-cutting | `general-purpose` agent, latest `opus` or `sol` class model, xhigh effort | `self` (`gemini-4-neon-high` or `gemini-4-neon-xhigh`) |
+| Significant design needed with viable options; implementation has major issues with previous tier | `general-purpose` agent, latest `fable` or `astra` class model, medium effort | `self` (`gemini-4-carbon-medium` or `gemini-4-carbon-high`) |
+| Independent review | `python-reviewer`, latest `opus` or `sol` class model, xhigh effort | `python-reviewer` / `typescript-reviewer` (`gemini-4-neon-high` or `gemini-4-neon-xhigh`; `Model: "inherit"` in `invoke_subagent`) |
+| Git and PR mechanics | Do it yourself. Delegating `gh` work has not worked well | Do it yourself. |
 
 Workers must not delegate further. Say so in every brief.
 
@@ -98,11 +98,13 @@ Workers must not delegate further. Say so in every brief.
 
 Compaction has repeatedly dropped this role, and the user has had to restate it. Keep one state
 file per effort under `${XDG_STATE_HOME:-~/.local/state}/agents/orchestrate/` and a per-worktree
-pointer to the active one; the SessionStart compaction hook re-injects the pointed effort and lists
-the paused ones. One file per effort keeps unrelated efforts started from the same worktree apart.
+pointer to the active one; the compaction hook (`SessionStart` in Claude Code, `PreInvocation` in
+Antigravity) re-injects the pointed effort and lists the paused ones. One file per effort keeps
+unrelated efforts started from the same worktree apart.
 
 Manage pointers, scratch directories, and archiving through `~/.claude/hooks/orchestrate-state.sh`
-(`agents/hooks/orchestrate-state.sh` in the profile repo):
+or `~/.gemini/config/hooks/orchestrate-state.sh` (same linked directory,
+`agents/hooks/orchestrate-state.sh` in the profile repo):
 
 - Effort file: `efforts/<slug>.md` under `${XDG_STATE_HOME:-~/.local/state}/agents/orchestrate/`.
   The slug is short lowercase kebab-case, such as `se-820-devbox-bugs`. Use the name the user
@@ -130,3 +132,9 @@ Manage pointers, scratch directories, and archiving through `~/.claude/hooks/orc
   effort. Rules and memory do not reach them.
 - Codex: workers are multi-agent delegation. Use `$review-agent` for the review gate when
   `python-reviewer` is unavailable. Codex reads `AGENTS.md` natively, so workers see repo rules.
+- Antigravity (`agy`): custom subagents in `~/.gemini/config/agents` enforce read-only review and
+  no-delegation via `tools:` allowlists. Keep `Model: "inherit"` in `invoke_subagent` rather than
+  passing `"flash"` or `"pro"` (which resolve to Gemini 3.x models), or pin `gemini-4-neon-*` /
+  `gemini-4-hydrogen-*` in `/swarm` or `agy --model`. Send review fixes to the worker's
+  `conversationId` via `send_message`. `orchestrate-state.sh` lives in
+  `~/.gemini/config/hooks/orchestrate-state.sh`.

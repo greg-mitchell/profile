@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "command(xaira job info)",
+      "command(xaira job status)",
+      "command(xaira cad container uri)",
+      "command(xaira cad container jobs)",
+      "command(xaira log fetch)"
+    ],
+    "ask": [
+      "command(xaira train submit)",
+      "command(xaira train cancel)",
+      "command(xaira devbox rm)"
+    ]
+  }
+}
