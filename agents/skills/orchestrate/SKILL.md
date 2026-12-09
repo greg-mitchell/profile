@@ -53,8 +53,8 @@ standard and are not repeated here.
    Not inside a checkout, where the IDE indexes the copies, and not in `/tmp`, which is cleared
    on reboot.
 2. **Brief.** Write the brief from [references/brief-template.md](references/brief-template.md).
-   Restate the repo rules a worker needs; subagents receive the CLAUDE.md chain and unconditional
-   rules, but not path-scoped rules or the user's memory.
+   Restate the repo rules a worker needs; subagents do not receive path-scoped rules or session
+   memory (see [Harness notes](#harness-notes) for what each harness loads).
 3. **Dispatch** to the tier chosen below. Run independent units concurrently.
 4. **Review gate.** Send the diff to the `python-reviewer` agent with the brief as context. Have the
    original worker address findings. Re-review if the fix was material. Then run the package's
@@ -83,41 +83,48 @@ provisioned.
 
 The optimal cost per task changes quickly.
 
-| Task shape | Claude Code dispatch |
-| --- | --- |
-| Mechanical, fully specified, one concern: rename, fix one named test, config edit, docstring sweep | `general-purpose`, latest `sonnet` or `terra` class model, medium effort |
-| Specified implementation from a brief: multi-file, crisp acceptance criteria, patterns to copy named | `implementer` agent, latest `sonnet` or `terra` class model, xhigh effort |
-| Ambiguous acceptance, some implementation design work, or cross-cutting | `general-purpose` agent, latest `opus` or `sol` class model, xhigh effort |
-| Significant design needed with viable options; implementation has major issues with previous tier | `general-purpose` agent, latest `fable` or `astra` class model, medium effort |
-| Independent review | `python-reviewer`, latest `opus` or `sol` class model, xhigh effort |
-| Git and PR mechanics | Do it yourself. Delegating `gh` work has not worked well |
+| Task shape | Claude Code dispatch | Antigravity (agy) dispatch |
+| --- | --- | --- |
+| Mechanical, fully specified, one concern: rename, fix one named test, config edit, docstring sweep | `general-purpose`, latest `sonnet` or `terra` class model, medium effort | `gemini-4-hydrogen-medium` (via `/swarm` or `agy --model`), or `implementer` with `Model: "inherit"` |
+| Specified implementation from a brief: multi-file, crisp acceptance criteria, patterns to copy named | `implementer` agent, latest `sonnet` or `terra` class model, xhigh effort | `implementer` (`gemini-4-hydrogen-high` or `gemini-4-neon-medium`; `Model: "inherit"` in `invoke_subagent`) |
+| Ambiguous acceptance, some implementation design work, or cross-cutting | `general-purpose` agent, latest `opus` or `sol` class model, xhigh effort | `self` (`gemini-4-neon-high` or `gemini-4-neon-xhigh`) |
+| Significant design needed with viable options; implementation has major issues with previous tier | `general-purpose` agent, latest `fable` or `astra` class model, medium effort | `self` (`gemini-4-carbon-medium` or `gemini-4-carbon-high`) |
+| Independent review | `python-reviewer`, latest `opus` or `sol` class model, xhigh effort | `python-reviewer` / `typescript-reviewer` (`gemini-4-neon-high` or `gemini-4-neon-xhigh`; `Model: "inherit"` in `invoke_subagent`) |
+| Git and PR mechanics | Do it yourself. Delegating `gh` work has not worked well | Do it yourself. |
 
 Workers must not delegate further. Say so in every brief.
 
 ## State and compaction
 
 Compaction has repeatedly dropped this role, and the user has had to restate it. Keep one state
-file per effort and a per-worktree pointer to the active one; the SessionStart compaction hook
-re-injects the pointed effort and lists the paused ones. One file per effort keeps unrelated
-efforts started from the same worktree apart.
+file per effort under `${XDG_STATE_HOME:-~/.local/state}/agents/orchestrate/` and a per-worktree
+pointer to the active one; the compaction hook (`SessionStart` in Claude Code, `PreInvocation` in
+Antigravity) re-injects the pointed effort and lists the paused ones. One file per effort keeps
+unrelated efforts started from the same worktree apart.
 
-- Effort file: `~/.claude/state/orchestrate/efforts/<slug>.md`. The slug is short kebab-case, such
-  as `se-820-devbox-bugs`. Use the name the user gives; otherwise derive one from the input and
-  tell the user. Create `efforts/` if it is missing.
-- Pointer: one file per working directory. From the main session's working directory, its path is
-  `~/.claude/state/orchestrate/$(pwd | tr / -).md`; for `/Users/me/repo` that is
-  `~/.claude/state/orchestrate/-Users-me-repo.md`. It holds exactly one line, `active: <slug>`.
-  Write it when you start or resume an effort here; switching efforts rewrites it. An effort no
-  pointer references is paused.
-- Resume: `resume <slug>` reads `efforts/<slug>.md`, writes the pointer, and continues. With no
-  slug, continue the effort the pointer names. A pointer-path file whose first line is not
-  `active: <slug>` is a legacy state file; move it to `efforts/<slug>.md` before writing a pointer
-  over it.
+Manage pointers, scratch directories, and archiving through `~/.claude/hooks/orchestrate-state.sh`
+or `~/.gemini/config/hooks/orchestrate-state.sh` (same linked directory,
+`agents/hooks/orchestrate-state.sh` in the profile repo):
+
+- Effort file: `efforts/<slug>.md` under `${XDG_STATE_HOME:-~/.local/state}/agents/orchestrate/`.
+  The slug is short lowercase kebab-case, such as `se-820-devbox-bugs`. Use the name the user
+  gives; otherwise derive one from the input and tell the user.
+- Pointer: `worktrees/<name>__<hash>`, keyed by canonical git worktree toplevel so subdirectories
+  share the worktree's pointer. Run `orchestrate-state.sh set <slug>` when starting or resuming an
+  effort here (which also creates `efforts/`, `efforts/archive/`, `worktrees/`, and
+  `scratch/<slug>/`), and `orchestrate-state.sh clear` to detach without archiving. An effort with
+  no live worktree pointer is paused.
+- Scratch directory: `scratch/<slug>/`, resolved and created via
+  `orchestrate-state.sh scratch-dir <slug>`. Use it for worker briefs and PR body files.
+- Resume: `resume <slug>` reads `efforts/<slug>.md`, runs `orchestrate-state.sh set <slug>`, and
+  continues. With no slug, continue the effort `orchestrate-state.sh active` names. If `active`
+  reports `LEGACY:<filepath>`, move that file to `efforts/<slug>.md` before running `set <slug>`.
 - Contents: one line naming this skill and the role, the input document path, the unit table with
   status and PR numbers, open decisions, and the date.
-- Update it at every unit boundary. When the user says the effort is done, delete its file and
-  remove the pointer if it names that effort. If you find a stale effort file whose PRs are all
-  merged, delete it and say so.
+- Completion and archiving: update the effort file at every unit boundary. Do not delete effort
+  files. When the user says the effort is done, run `orchestrate-state.sh archive <slug>`, which
+  moves `efforts/<slug>.md` to `efforts/archive/<YYYY-MM-DD>_<slug>.md` and clears referencing
+  pointers. If an older effort's PRs are all merged, ask the user before archiving it.
 
 ## Harness notes
 
@@ -125,3 +132,9 @@ efforts started from the same worktree apart.
   effort. Rules and memory do not reach them.
 - Codex: workers are multi-agent delegation. Use `$review-agent` for the review gate when
   `python-reviewer` is unavailable. Codex reads `AGENTS.md` natively, so workers see repo rules.
+- Antigravity (`agy`): custom subagents in `~/.gemini/config/agents` enforce read-only review and
+  no-delegation via `tools:` allowlists. Keep `Model: "inherit"` in `invoke_subagent` rather than
+  passing `"flash"` or `"pro"` (which resolve to Gemini 3.x models), or pin `gemini-4-neon-*` /
+  `gemini-4-hydrogen-*` in `/swarm` or `agy --model`. Send review fixes to the worker's
+  `conversationId` via `send_message`. `orchestrate-state.sh` lives in
+  `~/.gemini/config/hooks/orchestrate-state.sh`.

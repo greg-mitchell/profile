@@ -35,7 +35,7 @@ when one line covers it. Comments explain why, never what.
 
 ## Delegation
 
-Subagents get the CLAUDE.md chain and unconditional repo rules, but not path-scoped rules or
-session memory, and they get none of it if the files changed after the session started. A brief
+Subagents start with a fresh context and do not receive path-scoped rules, session memory, or
+rule edits made after the session started (what they inherit depends on the harness). A brief
 must still tell a worker which repo files to read and restate the few rules that matter for the
 task. Workers do not delegate further and never run commands that create billed compute.
